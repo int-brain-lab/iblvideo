@@ -39,9 +39,6 @@ MANIFEST
 ## Docker related stuff
 # even some matplotlib stuff
 .cache/matplotlib
-# keras
-.keras/
-.nv/
 # Params files
 .one_params
 # docker build files

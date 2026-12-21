@@ -45,7 +45,7 @@ python -c "from one.api import ONE; ONE.setup(base_url='https://alyx.internation
 ```
 
 Enter your credentials as prompted.
-With this as your only configured database, `pytest tests/ -m "not dlc"` will also fetch its
+With this as your only configured database, `pytest tests/` will also fetch its
 sample data through your production credentials rather than the public mirror.
 
 `lightning_sdk` (used by `run_task.py --run_parallel` and `parse_job_logs.py`) is not installed by

@@ -71,9 +71,7 @@ pre-commit run --all-files
 
 #### Testing
 
-No single environment can run all tests. The LP and LA tests require their respective extras
-(`pose` or `action`), and DLC tests must be run in a separate DLC environment — see
-[README_DLC.md](README_DLC.md) for setup instructions.
+The LP and LA tests require their respective extras (`pose` or `action`).
 
 Run the LP/LA test suite from the repo root:
 

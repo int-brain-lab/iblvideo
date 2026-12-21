@@ -70,4 +70,4 @@ client.authenticate(username='intbrainlab', password='international', cache_toke
 # Run with html reporting (for github actions)
 # Note the --basetemp, this puts the temporary pytest files/directories in an Axon path that is cleared daily
 mkdir -p -m 777 /local/$(whoami)/pytest-tmp
-pytest --html=report.html --self-contained-html --basetemp="/local/$(whoami)/pytest-tmp/$(date '+%Y_%m_%d-%H_%M_%S')" tests/test_motion_energy.py tests/test_pose_lp.py tests/test_segmentation_la.py
+pytest --html=report.html --self-contained-html --basetemp="/local/$(whoami)/pytest-tmp/$(date '+%Y_%m_%d-%H_%M_%S')" tests/
