@@ -3,10 +3,12 @@ Batch process multiple sessions by calling process_single_session.py for each EI
 
 Sessions will run sequentially on the current node:
     python run_task.py --eid_file eids.txt --list 0,2,5,8 --run_lp --run_post_lp --cameras left right body
+    python run_task.py --eid_file eids.txt --list 0-14 --run_mm --run_post_mm --cameras left right
     python run_task.py --eid_file eids.txt --list 0-14 --run_la --run_post_la --cameras left right
 
 Each session will run on a new studio, concurrently:
     python run_task.py --eid_file eids.txt --list 0,2,5,8 --run_lp --run_post_lp --run_parallel --cameras left right body
+    python run_task.py --eid_file eids.txt --list 0-14 --run_mm --run_post_mm --run_parallel --cameras left right
     python run_task.py --eid_file eids.txt --list 0-14 --run_la --run_post_la --run_parallel --cameras left right
 """
 
@@ -35,6 +37,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument('--run_lp', action='store_true', help='Run Lightning Pose')
     parser.add_argument('--run_post_lp', action='store_true', help='Run Post-LP')
+    parser.add_argument('--run_mm', action='store_true', help='Run Mighty Mouse')
+    parser.add_argument('--run_post_mm', action='store_true', help='Run Post-MM')
     parser.add_argument('--run_la', action='store_true', help='Run Lightning Action')
     parser.add_argument('--run_post_la', action='store_true', help='Run Post-LA')
     parser.add_argument('--run_parallel', action='store_true', help='Run in parallel using Jobs')
@@ -95,6 +99,8 @@ def build_command(
     eid: str,
     run_lp: bool,
     run_post_lp: bool,
+    run_mm: bool,
+    run_post_mm: bool,
     run_la: bool,
     run_post_la: bool,
     cameras: list[str],
@@ -106,6 +112,10 @@ def build_command(
         cmd.append('--run_lp')
     if run_post_lp:
         cmd.append('--run_post_lp')
+    if run_mm:
+        cmd.append('--run_mm')
+    if run_post_mm:
+        cmd.append('--run_post_mm')
     if run_la:
         cmd.append('--run_la')
     if run_post_la:
@@ -132,6 +142,8 @@ def main() -> None:
     print(f'Processing {len(eids)} eids (indices: {args.list} -> {indices})')
     print(f'  Run LP: {args.run_lp}')
     print(f'  Run Post-LP: {args.run_post_lp}')
+    print(f'  Run MM: {args.run_mm}')
+    print(f'  Run Post-MM: {args.run_post_mm}')
     print(f'  Run LA: {args.run_la}')
     print(f'  Run Post-LA: {args.run_post_la}')
     print(f'  Cameras: {args.cameras}')
@@ -161,7 +173,14 @@ def main() -> None:
         print(f'=' * 80)
 
         cmd = build_command(
-            eid, args.run_lp, args.run_post_lp, args.run_la, args.run_post_la, args.cameras,
+            eid,
+            args.run_lp,
+            args.run_post_lp,
+            args.run_mm,
+            args.run_post_mm,
+            args.run_la,
+            args.run_post_la,
+            args.cameras,
         )
 
         if args.run_parallel:
@@ -180,7 +199,7 @@ def main() -> None:
             )
             jobs[job_name] = job
             print(job.status)  # Pending, Running, Completed, Stopped, Failed
-            time.sleep(120)  # sleep to prevent simultaneous updates to AWS managed prefix list
+            time.sleep(300)  # sleep to prevent simultaneous updates to AWS managed prefix list
         else:
             try:
                 result = subprocess.run(
