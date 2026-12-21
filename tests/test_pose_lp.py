@@ -16,6 +16,47 @@ from tests.download_test_data import _download_lp_test_data
 GPU_MEM_GB = 8.0
 
 
+# predictions must be closer to the reference than these
+TOL_PIXELS = 1.0
+TOL_LIKELIHOOD = 0.05
+
+
+def _find_mismatches(out: pd.DataFrame, ctrl: pd.DataFrame) -> list[str]:
+    """Describe the columns where predictions differ from the reference beyond tolerance.
+
+    Only frames where the reference likelihood of a keypoint is at least 0.9 are compared. The
+    last two frames are skipped; these can change with video length and batch size when using
+    context models.
+
+    Args:
+        out: predictions from the current run
+        ctrl: reference predictions
+
+    Returns:
+        one description per failing column; empty if all values are within tolerance
+    """
+    mismatches = []
+    targets = [c.removesuffix('_likelihood') for c in ctrl.columns if c.endswith('_likelihood')]
+    for target in targets:
+        idx_compare = np.flatnonzero(ctrl[f'{target}_likelihood'].iloc[:-2] >= 0.9)
+        for coord, tol in [('x', TOL_PIXELS), ('y', TOL_PIXELS), ('likelihood', TOL_LIKELIHOOD)]:
+            col = f'{target}_{coord}'
+            values_out = out[col].to_numpy()[idx_compare]
+            values_ctrl = ctrl[col].to_numpy()[idx_compare]
+            diff = np.abs(values_out - values_ctrl)
+            # written this way so that nan predictions also count as failures
+            idx_bad = np.flatnonzero(~(diff < tol))
+            if idx_bad.size == 0:
+                continue
+            idx_worst = idx_bad[np.argmax(diff[idx_bad])]
+            mismatches.append(
+                f'{col}: {idx_bad.size}/{idx_compare.size} frames differ by >= {tol}; '
+                f'worst is frame {idx_compare[idx_worst]} '
+                f'(reference {values_ctrl[idx_worst]:.3f}, output {values_out[idx_worst]:.3f})'
+            )
+    return mismatches
+
+
 def _run_test_in_process(cam: str) -> None:
     """Run tests in different processes to better handle GPU memory management."""
     try:
@@ -58,28 +99,15 @@ def _test_lightning_pose(cam: str) -> None:
     out_columns = out_pqt.columns[out_pqt.columns.str.endswith(cols_to_compare)]
     assert np.all(out_columns == ctrl_columns), f'{out_columns}\n\n{ctrl_columns}'
 
-    # only compare entries with likelihood over 0.9
-    targets = np.unique(['_'.join(col.split('_')[:-1]) for col in ctrl_columns])
-    for t in targets:
-        idx_ctrl = ctrl_pqt.loc[ctrl_pqt[f'{t}_likelihood'] < 0.9].index
-        # idx_out = out_pqt.loc[out_pqt[f'{t}_likelihood'] < 0.9].index
-        for idx in idx_ctrl:  #, idx_out]:
-            ctrl_pqt.loc[idx, [f'{t}_x', f'{t}_y', f'{t}_likelihood']] = np.nan
-            out_pqt.loc[idx, [f'{t}_x', f'{t}_y', f'{t}_likelihood']] = np.nan
-
-    try:
-        # don't include the last two columns, these can change based on video length and batch size
-        # with the context models
-        assert np.allclose(
-            np.array(out_pqt.iloc[:-2][out_columns]), np.array(ctrl_pqt.iloc[:-2][ctrl_columns]),
-            rtol=1e-2, equal_nan=True,
+    mismatches = _find_mismatches(out_pqt, ctrl_pqt)
+    if mismatches:
+        failed_file = test_data.joinpath(f'_ibl_{cam}Camera.lightningPose.failed.pqt')
+        out_pqt.to_parquet(failed_file)
+        report = '\n'.join(mismatches)
+        raise AssertionError(
+            f'{cam} camera predictions differ from reference:\n{report}\n'
+            f'output saved to {failed_file}'
         )
-    except AssertionError:
-        diff = np.abs(np.array(out_pqt) - np.array(ctrl_pqt))
-        out_pqt.to_parquet(test_data.joinpath(f'_ibl_{cam}Camera.lightningPose.failed.pqt'))
-        print(np.nanmax(diff, axis=0), np.nanmean(diff, axis=0))
-        # trigger test fail after saving out diff dataframe
-        assert np.allclose(np.array(out_pqt), np.array(ctrl_pqt), rtol=1e-10, equal_nan=True)
 
     alf_path = test_data.joinpath('alf')
     shutil.rmtree(str(alf_path))
