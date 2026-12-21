@@ -63,7 +63,7 @@ def _test_lightning_pose(cam: str) -> None:
         # don't include the last two columns, these can change based on video length and batch size
         # with the context models
         assert np.allclose(
-            np.array(out_pqt.loc[:-2, out_columns]), np.array(ctrl_pqt.loc[:-2, ctrl_columns]),
+            np.array(out_pqt.iloc[:-2][out_columns]), np.array(ctrl_pqt.iloc[:-2][ctrl_columns]),
             rtol=1e-2, equal_nan=True,
         )
     except AssertionError:
