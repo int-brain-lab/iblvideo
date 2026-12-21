@@ -77,6 +77,7 @@ def _run_network(
     ensemble_number: int = 0,
     force: bool = False,
     roi_df_file: Path | None = None,
+    gpu_mem_gb: float | None = None,
 ) -> tuple[Path, bool]:
     """Step 1: run Lightning Pose networks.
 
@@ -89,6 +90,7 @@ def _run_network(
         ensemble_number: unique integer to track predictions from different ensemble members
         force: whether to overwrite existing intermediate files
         roi_df_file: path to dataframe output by ROI network, for computing crop window
+        gpu_mem_gb: GPU memory used to set the batch size; if None, query the GPU
 
     Returns:
         tuple of (path to CSV file with results, updated force flag)
@@ -118,7 +120,9 @@ def _run_network(
             sequence_length *= 3
 
         # can also increase batch size with larger GPU memory (ensure multiple of 2)
-        mem = torch.cuda.get_device_properties(0).total_memory / 1e9  # in GB
+        mem = gpu_mem_gb
+        if mem is None:
+            mem = torch.cuda.get_device_properties(0).total_memory / 1e9  # in GB
         if mem >= 16.0:
             sequence_length = int(2.0 * sequence_length / 2) * 2
         elif mem >= 14.0:
@@ -313,6 +317,7 @@ def lightning_pose(
     force: bool = False,
     create_labels: bool = False,
     remove_files: bool = True,
+    gpu_mem_gb: float | None = None,
 ) -> Path:
     """Analyse a leftCamera, rightCamera, or bodyCamera video with Lightning Pose.
 
@@ -328,6 +333,8 @@ def lightning_pose(
         force: whether to overwrite existing intermediate files
         create_labels: whether to create labeled videos for debugging
         remove_files: if True remove temp files, if False leave them (for debugging)
+        gpu_mem_gb: GPU memory used to set the batch size; if None, query the GPU. Set this to
+            get the same batch size on different GPUs.
 
     Returns:
         path to Lightning Pose table in parquet file format
@@ -371,6 +378,7 @@ def lightning_pose(
         network_params=camera_params['features']['roi_detect'],
         camera_params=camera_params,
         force=force,
+        gpu_mem_gb=gpu_mem_gb,
     )
 
     # run specialized networks
@@ -388,6 +396,7 @@ def lightning_pose(
                 ensemble_number=m,
                 force=force,
                 roi_df_file=roi_df_file,
+                gpu_mem_gb=gpu_mem_gb,
             )
 
     # run single-view eks on any ensembles

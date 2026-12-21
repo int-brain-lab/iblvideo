@@ -5,17 +5,28 @@ on:
   push:
     branches:
       - master
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
+  # manual run for PRs from forks; review the code first, it runs on the cluster
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Number of the PR to test
+        required: true
+        type: string
 
 # To cancel a currently running workflow from the same PR, branch or tag when a new workflow is triggered
 # https://stackoverflow.com/a/72408109
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
+    # PRs from forks get no secrets, so they are skipped here
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source for Codecov file network
@@ -45,6 +56,11 @@ jobs:
 
       - name: Execute build script via SSH
         # -t flag is necessary to forward github cancellation event (SIGINT)
+        env:
+          PR: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: |
-          PR="${{ github.event.pull_request.number }}"
+          if [[ -n "$PR" && ! "$PR" =~ ^[0-9]+$ ]]; then
+            echo "PR number must contain digits only"
+            exit 1
+          fi
           ssh -tt -p 55 mw3323@axon-remote.rc.zi.columbia.edu "sh buildbot_iblvideo/build_srun.sh ${PR:-0}"
