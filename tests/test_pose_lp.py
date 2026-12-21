@@ -8,8 +8,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from iblvideo.pose_lp import lightning_pose
-from iblvideo.weights import download_lp_models
+from iblvideo import download_lp_models, lightning_pose
 from tests.download_test_data import _download_lp_test_data
 
 # batch size depends on GPU memory and changes predictions slightly, so use the same one everywhere

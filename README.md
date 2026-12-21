@@ -1,7 +1,10 @@
 # IBL video processing pipeline
 
-This README details how to set up an environment that uses Lightning Pose for pose estimation
-and Lightning Action for action segmentation.
+This README details how to set up an environment that uses
+[Lightning Pose](https://github.com/paninski-lab/lightning-pose) and
+[Mighty Mouse](https://lightning-pose.readthedocs.io/en/latest/source/mighty_mouse.html)
+for pose estimation, and [Lightning Action](https://github.com/paninski-lab/lightning-action)
+for action segmentation.
 If you would like to contribute to this project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Video acquisition in IBL
@@ -135,18 +138,29 @@ pytest tests/test_segmentation_la.py
 ### Running LP on a single video
 
 ```python
-from iblvideo import download_lp_models
-from iblvideo.pose_lp import lightning_pose
+from iblvideo import download_lp_models, lightning_pose
 
 path_models = download_lp_models()
 output = lightning_pose("path/to/video.mp4", ckpts_path=path_models)
 ```
 
+### Running Mighty Mouse on a single video
+
+Mighty Mouse runs on the left and right cameras and needs the `pose` extra. It saves the ensemble
+median position and likelihood, and the ensemble variance of the position, for 42 keypoints in
+`alf/_ibl_<camera>.mightyMouse.pqt`. Left and right in keypoint names refer to the animal's sides.
+
+```python
+from iblvideo import download_mm_models, mighty_mouse
+
+path_models = download_mm_models()
+output = mighty_mouse("path/to/video.mp4", ckpts_path=path_models)
+```
+
 ### Running LA on a single video
 
 ```python
-from iblvideo import download_la_models
-from iblvideo.segmentation_la import lightning_action
+from iblvideo import download_la_models, lightning_action
 
 path_models = download_la_models()
 output = lightning_action(
