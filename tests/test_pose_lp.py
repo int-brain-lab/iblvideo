@@ -17,11 +17,16 @@ GPU_MEM_GB = 8.0
 
 
 # predictions must be closer to the reference than these
-TOL_PIXELS = 1.0
+# the left video has twice the resolution of the right one, so it gets twice the pixel tolerance
+TOL_PIXELS = {'left': 2.0, 'right': 1.0, 'body': 1.0}
 TOL_LIKELIHOOD = 0.05
 
 
-def _find_mismatches(out: pd.DataFrame, ctrl: pd.DataFrame) -> list[str]:
+def _find_mismatches(
+    out: pd.DataFrame,
+    ctrl: pd.DataFrame,
+    tol_pixels: float,
+) -> list[str]:
     """Describe the columns where predictions differ from the reference beyond tolerance.
 
     Only frames where the reference likelihood of a keypoint is at least 0.9 are compared. The
@@ -31,6 +36,7 @@ def _find_mismatches(out: pd.DataFrame, ctrl: pd.DataFrame) -> list[str]:
     Args:
         out: predictions from the current run
         ctrl: reference predictions
+        tol_pixels: x and y values must differ by less than this
 
     Returns:
         one description per failing column; empty if all values are within tolerance
@@ -39,7 +45,7 @@ def _find_mismatches(out: pd.DataFrame, ctrl: pd.DataFrame) -> list[str]:
     targets = [c.removesuffix('_likelihood') for c in ctrl.columns if c.endswith('_likelihood')]
     for target in targets:
         idx_compare = np.flatnonzero(ctrl[f'{target}_likelihood'].iloc[:-2] >= 0.9)
-        for coord, tol in [('x', TOL_PIXELS), ('y', TOL_PIXELS), ('likelihood', TOL_LIKELIHOOD)]:
+        for coord, tol in [('x', tol_pixels), ('y', tol_pixels), ('likelihood', TOL_LIKELIHOOD)]:
             col = f'{target}_{coord}'
             values_out = out[col].to_numpy()[idx_compare]
             values_ctrl = ctrl[col].to_numpy()[idx_compare]
@@ -99,7 +105,7 @@ def _test_lightning_pose(cam: str) -> None:
     out_columns = out_pqt.columns[out_pqt.columns.str.endswith(cols_to_compare)]
     assert np.all(out_columns == ctrl_columns), f'{out_columns}\n\n{ctrl_columns}'
 
-    mismatches = _find_mismatches(out_pqt, ctrl_pqt)
+    mismatches = _find_mismatches(out_pqt, ctrl_pqt, tol_pixels=TOL_PIXELS[cam])
     if mismatches:
         failed_file = test_data.joinpath(f'_ibl_{cam}Camera.lightningPose.failed.pqt')
         out_pqt.to_parquet(failed_file)
