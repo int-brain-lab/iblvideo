@@ -59,6 +59,14 @@ echo "Pip install exit code: $?"
 pip show iblvideo
 python -c "import iblvideo; print('iblvideo location:', iblvideo.__file__); print('iblvideo import successful')"
 
+# Refresh the cached Alyx token: a rejected token makes ONE prompt for a password, which fails
+# in CI. These are the public credentials for openalyx (see README.md).
+python -c "
+from one.webclient import AlyxClient
+client = AlyxClient(base_url='https://openalyx.internationalbrainlab.org', silent=True)
+client.authenticate(username='intbrainlab', password='international', cache_token=True)
+"
+
 # Run with html reporting (for github actions)
 # Note the --basetemp, this puts the temporary pytest files/directories in an Axon path that is cleared daily
 mkdir -p -m 777 /local/$(whoami)/pytest-tmp
