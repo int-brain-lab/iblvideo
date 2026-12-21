@@ -12,6 +12,9 @@ from iblvideo.pose_lp import lightning_pose
 from iblvideo.weights import download_lp_models
 from tests.download_test_data import _download_lp_test_data
 
+# batch size depends on GPU memory and changes predictions slightly, so use the same one everywhere
+GPU_MEM_GB = 8.0
+
 
 def _run_test_in_process(cam: str) -> None:
     """Run tests in different processes to better handle GPU memory management."""
@@ -35,7 +38,12 @@ def _test_lightning_pose(cam: str) -> None:
     mp4_file = test_data.joinpath('input', f'_iblrig_{cam}Camera.raw.mp4')
     tmp_dir = test_data.joinpath('input', f'lp_tmp_iblrig_{cam}Camera.raw')
 
-    out_file = lightning_pose(mp4_file=str(mp4_file), ckpts_path=ckpts_path, force=True)
+    out_file = lightning_pose(
+        mp4_file=str(mp4_file),
+        ckpts_path=ckpts_path,
+        force=True,
+        gpu_mem_gb=GPU_MEM_GB,
+    )
     assert out_file
     assert (tmp_dir.is_dir() is False)
 
