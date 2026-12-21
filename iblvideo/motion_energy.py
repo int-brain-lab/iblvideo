@@ -1,6 +1,6 @@
 """
-For a session where there is DLC already computed,
-load DLC traces to cut video ROIs and then
+For a session where pose estimates are already computed,
+load pose traces to cut video ROIs and then
 compute motion energy for these ROIS.
 
 bodyCamera: cut ROI such that mouse body but not wheel motion is in ROI
@@ -26,11 +26,11 @@ def grayscale(x: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(x, cv2.COLOR_BGR2GRAY)
 
 
-def get_pose_midpoints(dlc_pqt: Path, target: str) -> list[int]:
+def get_pose_midpoints(pose_pqt: Path, target: str) -> list[int]:
     """Compute the mean x/y pixel location of a body part across frames.
 
     Args:
-        dlc_pqt: path to pose estimation parquet file
+        pose_pqt: path to pose estimation parquet file
         target: body part label to compute midpoint for
 
     Returns:
@@ -40,14 +40,14 @@ def get_pose_midpoints(dlc_pqt: Path, target: str) -> list[int]:
         ValueError: if all likelihood-filtered values for the target are NaN
     """
     # Load dataframe
-    dlc_df = pd.read_parquet(dlc_pqt)
+    pose_df = pd.read_parquet(pose_pqt)
     # Set values to nan if likelihood is too low and calcualte midpoints
-    idx = dlc_df.loc[dlc_df[f'{target}_likelihood'] < 0.9].index
-    dlc_df.loc[idx, [f'{target}_x', f'{target}_y']] = np.nan
-    if all(np.isnan(dlc_df[f'{target}_x'])) or all(np.isnan(dlc_df[f'{target}_y'])):
-        raise ValueError(f'Failed to calculate midpoint, {target} all NaN in {dlc_pqt}')
+    idx = pose_df.loc[pose_df[f'{target}_likelihood'] < 0.9].index
+    pose_df.loc[idx, [f'{target}_x', f'{target}_y']] = np.nan
+    if all(np.isnan(pose_df[f'{target}_x'])) or all(np.isnan(pose_df[f'{target}_y'])):
+        raise ValueError(f'Failed to calculate midpoint, {target} all NaN in {pose_pqt}')
     else:
-        mloc = [int(np.nanmean(dlc_df[f'{target}_x'])), int(np.nanmean(dlc_df[f'{target}_y']))]
+        mloc = [int(np.nanmean(pose_df[f'{target}_x'])), int(np.nanmean(pose_df[f'{target}_y']))]
         return mloc
 
 
@@ -102,7 +102,7 @@ def motion_energy(file_mp4: Path, pose_pqt: Path, frames: int | None = 10000) ->
     if any(i < 0 for i in [x, y, w, h]) is True:
         raise ValueError(
             f"ROI for motion energy on {label}Camera could not be computed. "
-            f"Check for issues with the raw video or dlc output."
+            f"Check for issues with the raw video or pose estimation output."
         )
 
     # Note that x and y are flipped when loading with cv2, therefore:

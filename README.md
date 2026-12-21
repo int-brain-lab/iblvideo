@@ -2,7 +2,6 @@
 
 This README details how to set up an environment that uses Lightning Pose for pose estimation
 and Lightning Action for action segmentation.
-You can find the README for pose estimation with DLC [here](README_DLC.md).
 If you would like to contribute to this project, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Video acquisition in IBL
@@ -64,7 +63,7 @@ python -c 'import iblvideo'
 
 Run the tests:
 ```bash
-pytest tests/ -m "not dlc"
+pytest tests/
 ```
 The tests download sample session data through a plain `ONE()` client (no `base_url` passed), so
 they use whichever Alyx database you set up above as your default — the public IBL database in
