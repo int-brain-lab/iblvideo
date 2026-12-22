@@ -10,4 +10,6 @@
 #       Triton compiles a small C helper with the gcc from `ml gcc/14.1` (see build.sh). That gcc
 #       is a spack build for Cascade Lake, and crashes with SIGILL (illegal instruction) on CPUs
 #       without AVX-512 VNNI. Only ax[06-10] (Xeon Gold 6230/6248, Cascade Lake) can run it.
-srun -X -u -t 1:00:00 -c4 --mem=32g --gres=gpu:1 --exclude='ax[01-05,11-26]' buildbot/build.sh $@
+#     ax06: has the right CPU, but the tests failed there with CUDA_ERROR_NO_DEVICE (DALI video
+#       decoding, "no CUDA-capable device is detected") even with a GPU allocated (2026-12-22).
+srun -X -u -t 1:00:00 -c4 --mem=32g --gres=gpu:1 --exclude='ax[01-06,11-26]' buildbot/build.sh $@
