@@ -1,10 +1,10 @@
 """iblvideo package for pose estimation and motion energy on IBL behavioral video data."""
 
-__version__ = '3.2.2'     # This is the only place where the version is hard coded, only adapt here
+__version__ = '3.3.0'     # This is the only place where the version is hard coded, only adapt here
 
 __lp_version__ = 'v2.3'   # versioning for LP weights/test data
 __la_version__ = 'v1.2'   # versioning for LA weights/test data
-__mm_version__ = 'v1.0'   # versioning for Mighty Mouse weights/test data
+__mm_version__ = 'v14.0'   # versioning for Mighty Mouse weights/test data
 
 import warnings
 
