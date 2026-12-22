@@ -26,6 +26,11 @@ source ~/.bashrc
 ml Miniforge-24.7.1-2
 conda activate $CONDA_ENV
 ml gcc/14.1                        # satisfies NumPy >= 2 requirement
+# Triton (torch.compile) builds a small C helper with $CC, else the first gcc on PATH. The gcc/14.1
+# module is a spack build for Cascade Lake and dies with SIGILL on older or AMD CPUs, so use the
+# generic gcc/10.4 build (it builds the helper on ax03, the oldest CPU in the cluster). The system
+# gcc 4.8.5 is too old for the helper.
+export CC=/share/apps/spack/gcc/10.4/bin/gcc
 export LD_PRELOAD=/home/$(whoami)/.conda/envs/$CONDA_ENV/lib/libstdc++.so.6
 echo "Active conda environment: $CONDA_ENV"
 echo "Python location: $(which python)"
