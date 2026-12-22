@@ -40,7 +40,7 @@ def _run_network(mp4_file: Path, model_path: Path, out_dir: Path, force: bool = 
         return file_out
 
     _logger.info(f'STEP 01: START {action}')
-    model = Model.from_dir(model_path, output_dir=out_dir, precision='bf16')
+    model = Model.from_dir(model_path, output_dir=out_dir, precision='fp16')
     model.compile()  # after the weights are loaded
     model.config.cfg.dali.base.predict.sequence_length = BATCH_SIZE
     model.predict_on_video_file(
