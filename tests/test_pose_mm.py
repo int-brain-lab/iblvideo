@@ -39,7 +39,8 @@ class TestEnsemblePredictions:
             'nose_tip_x_ens_var',
             'nose_tip_y_ens_var',
         ]
-        np.testing.assert_allclose(out.iloc[0], [2, 10, 0.5, 14 / 3, 0])
+        np.testing.assert_allclose(out.iloc[0], [2, 10, 0.5, 14 / 3, 0], rtol=1e-6)
+        assert (out.dtypes == np.float32).all()
 
 
 class TestMightyMouse:

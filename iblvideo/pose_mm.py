@@ -67,7 +67,7 @@ def _ensemble_predictions(preds: list[pd.DataFrame]) -> pd.DataFrame:
     Returns:
         dataframe with columns `{keypoint}_x` and `{keypoint}_y` (ensemble median),
         `{keypoint}_likelihood` (ensemble median), and `{keypoint}_x_ens_var` and
-        `{keypoint}_y_ens_var` (ensemble variance)
+        `{keypoint}_y_ens_var` (ensemble variance); all columns are float32
     """
     keypoints = preds[0].columns.get_level_values(1).unique()
     scorer = preds[0].columns[0][0]
@@ -82,7 +82,7 @@ def _ensemble_predictions(preds: list[pd.DataFrame]) -> pd.DataFrame:
         for coord in ['x', 'y']:
             data[f'{keypoint}_{coord}_ens_var'] = np.var(values[coord], axis=0)
 
-    return pd.DataFrame(data)
+    return pd.DataFrame(data).astype(np.float32)
 
 
 def mighty_mouse(
