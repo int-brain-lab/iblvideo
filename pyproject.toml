@@ -19,8 +19,9 @@ action = [
     "lightning-action==0.2.4",
 ]
 pose = [
-    "lightning-pose==2.5.1",
+    "lightning-pose==2.5.2",
     "ensemble-kalman-smoother==3.0.0",
+    "orjson",  # needed for torch.compile of the Mighty Mouse models
 ]
 all = [
     "iblvideo[action]",

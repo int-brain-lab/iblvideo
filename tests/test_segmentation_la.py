@@ -9,8 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from iblvideo import download_la_models
-from iblvideo.segmentation_la import lightning_action
+from iblvideo import download_la_models, lightning_action
 from iblvideo.segmentation_la_utils import combine_input_streams, resample_dataframe
 from tests.download_test_data import _download_la_test_data
 

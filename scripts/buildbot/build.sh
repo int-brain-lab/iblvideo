@@ -26,6 +26,11 @@ source ~/.bashrc
 ml Miniforge-24.7.1-2
 conda activate $CONDA_ENV
 ml gcc/14.1                        # satisfies NumPy >= 2 requirement
+# Triton (torch.compile) builds a small C helper with $CC, else the first gcc on PATH. The gcc/14.1
+# module is a spack build for Cascade Lake and dies with SIGILL on older or AMD CPUs, so use the
+# generic gcc/10.4 build (it builds the helper on ax03, the oldest CPU in the cluster). The system
+# gcc 4.8.5 is too old for the helper.
+export CC=/share/apps/spack/gcc/10.4/bin/gcc
 export LD_PRELOAD=/home/$(whoami)/.conda/envs/$CONDA_ENV/lib/libstdc++.so.6
 echo "Active conda environment: $CONDA_ENV"
 echo "Python location: $(which python)"
@@ -70,4 +75,8 @@ client.authenticate(username='intbrainlab', password='international', cache_toke
 # Run with html reporting (for github actions)
 # Note the --basetemp, this puts the temporary pytest files/directories in an Axon path that is cleared daily
 mkdir -p -m 777 /local/$(whoami)/pytest-tmp
+# The Axon environment has torch 2.6 (no newer wheels for CentOS 7), where torch.compile fails on
+# the Mighty Mouse networks, so the tests skip compilation. Run the tests without this variable on
+# a machine with torch >= 2.7 and a GPU with compute capability >= 7.0 to cover compilation.
+export IBLVIDEO_NO_COMPILE=1
 pytest --html=report.html --self-contained-html --basetemp="/local/$(whoami)/pytest-tmp/$(date '+%Y_%m_%d-%H_%M_%S')" tests/

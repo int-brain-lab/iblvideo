@@ -7,7 +7,7 @@ from pathlib import Path
 
 from one.api import ONE
 
-from iblvideo import __la_version__, __lp_version__
+from iblvideo import __la_version__, __lp_version__, __mm_version__
 from iblvideo.utils import download_and_unzip_file_from_aws
 
 _logger = logging.getLogger('ibllib')
@@ -80,4 +80,28 @@ def _download_la_test_data(
 
     directory = 'lightning_action'
     filename = f'la_test_data_{version}'
+    return download_and_unzip_file_from_aws(directory, filename, one, target_path, overwrite)
+
+
+def _download_mm_test_data(
+    version: str = __mm_version__,
+    one: ONE | None = None,
+    target_path: Path | None = None,
+    overwrite: bool = False,
+) -> Path | None:
+    """Download Mighty Mouse test data from AWS, unzip it, and return the directory path.
+
+    Args:
+        version: version of the test data to download; should match weights.download_mm_models
+        one: an instance of ONE to use for downloading; if None a new instance pointing to
+            the internal IBL database is instantiated
+        target_path: path to download test data to; if None the default cache directory is used
+        overwrite: if True re-download even if files exist locally and sizes match
+
+    Returns:
+        path to the directory containing the test data, or None if download failed
+    """
+
+    directory = 'mighty_mouse'
+    filename = f'mm_test_data_{version}'
     return download_and_unzip_file_from_aws(directory, filename, one, target_path, overwrite)

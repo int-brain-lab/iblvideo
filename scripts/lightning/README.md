@@ -1,15 +1,17 @@
 # Batch processing on Lightning AI
 
-These scripts run the Lightning Pose (LP), Post-LP, Lightning Action (LA), and Post-LA pipeline
-steps on many IBL sessions from a [Lightning AI](https://lightning.ai) Studio.
+These scripts run the Lightning Pose (LP), Post-LP, Mighty Mouse (MM), Post-MM, Lightning Action
+(LA), and Post-LA pipeline steps on many IBL sessions from a [Lightning AI](https://lightning.ai)
+Studio.
 
-- `process_single_session.py` — runs any combination of LP, Post-LP, LA, and Post-LA for one
-  session (one EID). LA and Post-LA only support the `left` and `right` cameras (no `body`).
+- `process_single_session.py` — runs any combination of LP, Post-LP, MM, Post-MM, LA, and Post-LA
+  for one session (one EID). MM, Post-MM, LA and Post-LA only support the `left` and `right`
+  cameras (no `body`).
 - `run_task.py` — batches many sessions by calling `process_single_session.py` for each EID, either
   sequentially on the current Studio or in parallel as separate Lightning Jobs.
 - `parse_job_logs.py` — checks the logs of jobs launched with `run_task.py --run_parallel` for the
   expected per-camera success/transfer strings, so you don't have to open every job's log by hand.
-  Currently only checks LP/Post-LP strings; it does not yet support LA/Post-LA logs.
+  Currently only checks LP/Post-LP strings; it does not yet support MM/Post-MM or LA/Post-LA logs.
 - `eids_example.txt` — example EID list format (one session UUID per line).
 
 ## 1. Create a Lightning Studio
@@ -55,7 +57,7 @@ default:
 pip install lightning-sdk
 ```
 
-`iblscripts` is also required (used by the LP, Post-LP, LA, and Post-LA tasks) and isn't part of
+`iblscripts` is also required (used by the LP, Post-LP, MM, Post-MM, LA, and Post-LA tasks) and isn't part of
 the main README's install flow:
 
 ```bash
@@ -87,6 +89,7 @@ it.
 
 ```bash
 python process_single_session.py <eid> --run_lp --run_post_lp --cameras left right body
+python process_single_session.py <eid> --run_mm --run_post_mm --cameras left right
 python process_single_session.py <eid> --run_la --run_post_la --cameras left right
 ```
 
@@ -96,6 +99,7 @@ Add `--dry` to just verify ONE connectivity without running anything.
 
 ```bash
 python run_task.py --eid_file eids.txt --list 0-14 --run_lp --run_post_lp --cameras left right body
+python run_task.py --eid_file eids.txt --list 0-14 --run_mm --run_post_mm --cameras left right
 python run_task.py --eid_file eids.txt --list 0-14 --run_la --run_post_la --cameras left right
 ```
 
@@ -103,6 +107,7 @@ python run_task.py --eid_file eids.txt --list 0-14 --run_la --run_post_la --came
 
 ```bash
 python run_task.py --eid_file eids.txt --list 0-14 --run_lp --run_post_lp --run_parallel --cameras left right body
+python run_task.py --eid_file eids.txt --list 0-14 --run_mm --run_post_mm --run_parallel --cameras left right
 python run_task.py --eid_file eids.txt --list 0-14 --run_la --run_post_la --run_parallel --cameras left right
 ```
 

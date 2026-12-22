@@ -108,5 +108,17 @@ Then upload both to the private and public S3 bucket in resources/lightning_pose
 Always keep the old models for reproducibility.
 Then update the default LP version number to the new version `vX.Y` in `iblvideo.__init__.py` (parameter `__lp_version__`).
 
+Mighty Mouse models follow the same steps, using resources/mighty_mouse, `networks_vX.Y.zip`,
+`mm_test_data_vX.Y.zip` and `__mm_version__`. Create the networks zip from the training outputs
+(one `mm-seed-*` folder per network) with
+```bash
+python scripts/mighty_mouse/export_networks.py <training_dir> <output_dir>/networks_vX.Y
+```
+
+The Mighty Mouse tests compile the networks with `torch.compile`. Set `IBLVIDEO_NO_COMPILE=1` to
+skip compilation (the likelihood tolerance is then looser, since the references were made with
+compilation). The Axon buildbot sets it, because Axon's CentOS 7 only gets torch up to 2.6, where
+compiling these networks fails.
+
 You should always also bump the code version in `iblvideo/__init__.py` when you update the models. 
 This way, the code version that is stored in the alyx task can always be linked to a specific model version.
