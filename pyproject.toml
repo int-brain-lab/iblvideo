@@ -22,7 +22,6 @@ pose = [
     "lightning-pose==2.5.2",
     "ensemble-kalman-smoother==3.0.0",
     "orjson",  # needed for torch.compile of the Mighty Mouse models
-    "torch>=2.7.1",  # torch.compile of the Mighty Mouse models fails with torch 2.6
 ]
 all = [
     "iblvideo[action]",

@@ -1,6 +1,7 @@
 """Tests for the pose_mm module."""
 
 import multiprocessing
+import os
 import shutil
 
 import numpy as np
@@ -14,7 +15,10 @@ from tests.download_test_data import _download_mm_test_data
 # predictions must be closer to the reference than these
 # the left video has twice the resolution of the right one, so it gets twice the pixel tolerance
 TOL_PIXELS = {'left': 2.0, 'right': 1.0}
-TOL_LIKELIHOOD = 0.05
+# set IBLVIDEO_NO_COMPILE to skip torch.compile, e.g. on machines with an old torch or GPU
+COMPILE_MODEL = not os.environ.get('IBLVIDEO_NO_COMPILE')
+# the references were made with compilation; without it likelihoods differ a little more
+TOL_LIKELIHOOD = 0.05 if COMPILE_MODEL else 0.1
 
 
 def _make_preds(x: float, y: float, likelihood: float) -> pd.DataFrame:
@@ -73,7 +77,12 @@ def _run_pipeline(cam: str) -> None:
     test_data = _download_mm_test_data()
     mp4_file = test_data.joinpath('input', f'_iblrig_{cam}Camera.raw.mp4')
 
-    out_file = mighty_mouse(mp4_file, ckpts_path=download_mm_models(), force=True)
+    out_file = mighty_mouse(
+        mp4_file,
+        ckpts_path=download_mm_models(),
+        force=True,
+        compile_model=COMPILE_MODEL,
+    )
     assert not mp4_file.parent.joinpath(f'mm_tmp_iblrig_{cam}Camera.raw').exists()
 
     out = pd.read_parquet(out_file)

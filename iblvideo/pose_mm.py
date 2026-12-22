@@ -21,7 +21,13 @@ _logger = logging.getLogger('ibllib')
 BATCH_SIZE = 16
 
 
-def _run_network(mp4_file: Path, model_path: Path, out_dir: Path, force: bool = False) -> Path:
+def _run_network(
+    mp4_file: Path,
+    model_path: Path,
+    out_dir: Path,
+    force: bool = False,
+    compile_model: bool = True,
+) -> Path:
     """Step 1: run a single Mighty Mouse network on the full video frames.
 
     Args:
@@ -29,6 +35,7 @@ def _run_network(mp4_file: Path, model_path: Path, out_dir: Path, force: bool = 
         model_path: path to model directory
         out_dir: directory to store the predictions of this network
         force: whether to overwrite existing predictions
+        compile_model: whether to compile the model with `torch.compile` after loading it
 
     Returns:
         path to CSV file with predictions
@@ -41,7 +48,8 @@ def _run_network(mp4_file: Path, model_path: Path, out_dir: Path, force: bool = 
 
     _logger.info(f'STEP 01: START {action}')
     model = Model.from_dir(model_path, output_dir=out_dir, precision='fp16')
-    model.compile()  # after the weights are loaded
+    if compile_model:
+        model.compile()  # after the weights are loaded
     model.config.cfg.dali.base.predict.sequence_length = BATCH_SIZE
     model.predict_on_video_file(
         video_file=mp4_file,
@@ -91,6 +99,7 @@ def mighty_mouse(
     force: bool = False,
     create_labels: bool = False,
     remove_files: bool = True,
+    compile_model: bool = True,
 ) -> Path:
     """Analyse a leftCamera or rightCamera video with an ensemble of Mighty Mouse networks.
 
@@ -104,6 +113,8 @@ def mighty_mouse(
         force: whether to overwrite existing intermediate files
         create_labels: whether to create labeled videos for debugging
         remove_files: if True remove temp files, if False leave them (for debugging)
+        compile_model: whether to compile the networks with `torch.compile`; needs a GPU with
+            CUDA compute capability >= 7.0 and torch >= 2.7, and gives slightly different outputs
 
     Returns:
         path to the ALF parquet file
@@ -135,6 +146,7 @@ def mighty_mouse(
             model_path=model_path,
             out_dir=tdir.joinpath(model_path.name),
             force=force,
+            compile_model=compile_model,
         )
         preds.append(pd.read_csv(csv_file, header=[0, 1, 2], index_col=0))
 

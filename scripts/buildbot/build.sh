@@ -75,4 +75,8 @@ client.authenticate(username='intbrainlab', password='international', cache_toke
 # Run with html reporting (for github actions)
 # Note the --basetemp, this puts the temporary pytest files/directories in an Axon path that is cleared daily
 mkdir -p -m 777 /local/$(whoami)/pytest-tmp
+# The Axon environment has torch 2.6 (no newer wheels for CentOS 7), where torch.compile fails on
+# the Mighty Mouse networks, so the tests skip compilation. Run the tests without this variable on
+# a machine with torch >= 2.7 and a GPU with compute capability >= 7.0 to cover compilation.
+export IBLVIDEO_NO_COMPILE=1
 pytest --html=report.html --self-contained-html --basetemp="/local/$(whoami)/pytest-tmp/$(date '+%Y_%m_%d-%H_%M_%S')" tests/
