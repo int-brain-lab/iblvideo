@@ -150,6 +150,10 @@ Mighty Mouse runs on the left and right cameras and needs the `pose` extra. It s
 median position and likelihood, and the ensemble variance of the position, for 42 keypoints in
 `alf/_ibl_<camera>.mightyMouse.pqt`. Left and right in keypoint names refer to the animal's sides.
 
+The networks run in fp16 and are compiled with `torch.compile`, which needs a GPU with CUDA compute
+capability 7.0 or newer (e.g. RTX 2080, T4, A40; not GTX 1080), and `orjson` (included in the
+`pose` extra).
+
 ```python
 from iblvideo import download_mm_models, mighty_mouse
 
