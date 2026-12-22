@@ -12,4 +12,4 @@
 #       investigated).
 #   the AMD nodes ax[11-26] are not excluded: the gcc crash on them (SIGILL) is avoided by
 #   setting CC in build.sh.
-srun -X -u -t 1:00:00 -c4 --mem=32g --gres=gpu:1 --exclude='ax[01-10]' buildbot/build.sh $@
+srun -X -u -t 1:00:00 -c4 --mem=32g --gres=gpu:1 --exclude='ax[01-07,09-10]' buildbot/build.sh $@
